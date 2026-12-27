@@ -15,13 +15,15 @@ namespace MyFinalProject.Services
         }
 
       
-        public async Task<List<Doctor>> GetAllAsync()
+        public async Task<List<DoctorResponse>> GetAllAsync()
         {
-            return await _doctor .GetAllWithDetailsAsync();
+            var doctors = await _doctor .GetAllWithDetailsAsync();
+            return doctors.Select(ToResponse).ToList();
         }
-        public async Task<Doctor?> GetByIdAsync(int id)
+        public async Task<DoctorResponse?> GetByIdAsync(int id)
         {
-            return await _doctor.GetByIdWithDetailsAsync(id);
+            var doctor = await _doctor.GetByIdWithDetailsAsync(id);
+            return doctor != null ? ToResponse(doctor) : null;
         }
        public async Task<DoctorResponse?> CreateAsync(CreateDoctorRequest request)
         {

@@ -1,6 +1,6 @@
 ﻿namespace MyFinalProject.Models
 {
-    public class TimeSlot
+    public class TimeSolt
     {
         public int Id { get; set; }
         public DateTime StartTime { get; set; }
@@ -11,5 +11,13 @@
 
         public Appointment? Appointment { get; set; }
 
+        public void MarkAsBooked()
+        {
+            if (IsBooked)
+                throw new InvalidOperationException("Time slot is already booked.");
+            IsBooked = true;
+
+        }
+        public void Replease()=>IsBooked= false;
     }
 }

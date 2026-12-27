@@ -13,7 +13,7 @@
         public int SpecialtyId { get; set; }
         public Specialty Specialty { get; set; } = null!;
 
-        public ICollection<TimeSlot> TimeSlots { get; set; } = new List<TimeSlot>();
+        public ICollection<TimeSolt> TimeSlots { get; set; } = new List<TimeSolt>();
         public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
 
 

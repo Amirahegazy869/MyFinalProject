@@ -13,8 +13,13 @@
         public Doctor Doctor { get; set; } = null!;
 
         public int TimeSlotId { get; set; }
-        public TimeSlot TimeSlot { get; set; } = null!;
-
+        public TimeSolt TimeSlot { get; set; } = null!;
+        public void Cancel()
+        {
+            if (Status  != AppointmentStatus.Booked)
+                throw new InvalidOperationException(" only booked appointments can be cancelled.");
+            Status = AppointmentStatus.Cancelled;
+        }
 
     }
 }

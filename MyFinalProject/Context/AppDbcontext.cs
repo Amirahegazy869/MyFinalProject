@@ -10,7 +10,7 @@ namespace MyFinalProject.Context
 
         public DbSet<Specialty> Specialties => Set<Specialty>();
         public DbSet<Doctor> Doctors => Set<Doctor>();
-        public DbSet<TimeSlot> TimeSlots => Set<TimeSlot>();
+        public DbSet<TimeSolt> TimeSlots => Set<TimeSolt>();
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
 
@@ -46,7 +46,7 @@ namespace MyFinalProject.Context
             });
 
             // ---- TimeSlot ----  (Doctor 1 --- * TimeSlot)
-            modelBuilder.Entity<TimeSlot>(e =>
+            modelBuilder.Entity<TimeSolt>(e =>
             {
                 e.ToTable(t => t.HasCheckConstraint("CK_TimeSlot_EndAfterStart", "[EndTime] > [StartTime]")); //error 
 
@@ -56,6 +56,7 @@ namespace MyFinalProject.Context
                  .WithMany(d => d.TimeSlots)
                  .HasForeignKey(t => t.DoctorId)
                  .OnDelete(DeleteBehavior.Cascade);
+
             });
 
             // ---- Patient ----
@@ -89,8 +90,12 @@ namespace MyFinalProject.Context
                  .WithOne(t => t.Appointment)
                  .HasForeignKey<Appointment>(a => a.TimeSlotId)
                  .OnDelete(DeleteBehavior.Restrict);
-            });
 
+
+                e.HasIndex(a => a.TimeSlotId)
+                 .IsUnique()
+                 .HasFilter("[Status] <> 'Cancelled'");
+            });
 
 
 

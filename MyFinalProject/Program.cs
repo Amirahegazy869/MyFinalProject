@@ -25,8 +25,10 @@ namespace MyFinalProject
             builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
             builder.Services.AddScoped < IPatientRepository  , PatientRepository >();
             builder.Services.AddScoped<IPatientService, PatientService>();
-
-
+            builder.Services.AddScoped<ITimeSlotRepository, TimeSlotRepository>();
+            builder.Services.AddScoped<ITimeSlotService, TimeSlotService>();
+            builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
             var app = builder.Build();
             // Add services to the container.
 
