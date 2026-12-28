@@ -17,6 +17,7 @@ namespace MyFinalProject.Data
         public async Task AddAsync(T entity) => await _Set.AddAsync(entity);
         public void Remove(T entity) => _Set.Remove(entity);
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync(); 
+      
 
 
 

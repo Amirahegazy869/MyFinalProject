@@ -13,6 +13,8 @@ namespace MyFinalProject.Context
         public DbSet<TimeSolt> TimeSlots => Set<TimeSolt>();
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
+        public DbSet<User> Users => Set<User>();
+
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -20,17 +22,18 @@ namespace MyFinalProject.Context
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+
             modelBuilder.Entity<Specialty>(e =>
             {
                 e.Property(s => s.Name).IsRequired().HasMaxLength(100);
                 e.HasIndex(s => s.Name).IsUnique();
 
-             e.HasData(
-            new Specialty { Id = 1, Name = "Cardiology" },
-            new Specialty { Id = 2, Name = "Dermatology" },
-            new Specialty { Id = 3, Name = "Pediatrics" },
-            new Specialty { Id = 4, Name = "Orthopedics" },
-            new Specialty { Id = 5, Name = "Dentistry" });
+                e.HasData(
+               new Specialty { Id = 1, Name = "Cardiology" },
+               new Specialty { Id = 2, Name = "Dermatology" },
+               new Specialty { Id = 3, Name = "Pediatrics" },
+               new Specialty { Id = 4, Name = "Orthopedics" },
+               new Specialty { Id = 5, Name = "Dentistry" });
             });
 
             modelBuilder.Entity<Doctor>(e =>
@@ -96,14 +99,24 @@ namespace MyFinalProject.Context
                  .IsUnique()
                  .HasFilter("[Status] <> 'Cancelled'");
             });
+            modelBuilder.Entity<User>(e =>
+            {
+                e.Property(u => u.Email).IsRequired().HasMaxLength(150);
+                e.HasIndex(u => u.Email).IsUnique();
+                e.Property(u => u.PasswordHash).IsRequired();
+                e.Property(u => u.Role).IsRequired().HasMaxLength(20);
 
-
-
-
-
+                e.HasOne(u => u.Patient)
+                 .WithOne()
+                 .HasForeignKey<User>(u => u.PatientId)
+                 .OnDelete(DeleteBehavior.Restrict);
+            });
 
 
 
         }
-    }
+
+
+     }
 }
+
