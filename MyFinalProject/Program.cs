@@ -7,6 +7,7 @@ using MyFinalProject.Data;
 using MyFinalProject.Models;
 using MyFinalProject.Services;
 using System.Text;
+using Microsoft.OpenApi.Models;
 namespace MyFinalProject
 {
     public class Program
@@ -17,8 +18,6 @@ namespace MyFinalProject
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
-
             // Add services to the container.
             builder.Services.AddDbContext<AppDbcontext>(options =>
             {
@@ -37,10 +36,11 @@ namespace MyFinalProject
             builder.Services.AddScoped<IAppointmentService, AppointmentService>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
 
             var jwtKey = builder.Configuration["Jwt:Key"]
-                 ?? throw new InvalidOperationException("Jwt:Key is missing. Add it to User Secrets.");
+              ?? throw new InvalidOperationException("Jwt:Key is missing. Add it to User Secrets.");
 
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -57,26 +57,55 @@ namespace MyFinalProject
                         ClockSkew = TimeSpan.Zero
                     };
                 });
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "Appointment Booking API",
+                    Version = "v1"
+                });
 
-            builder.Services.AddScoped<IUserRepository, UserRepository>();
-            builder.Services.AddScoped<IAuthService, AuthService>();
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Paste the JWT token only, without the word Bearer."
+                });
 
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                { 
+                        {
+                            new OpenApiSecurityScheme
+                            {
+                                Reference = new OpenApiReference
+                                {
+                                    Type = ReferenceType.SecurityScheme,
+                                    Id = "Bearer"
+                                }
+                            },
+                            Array.Empty<string>()
+                        }
+                 });
+            });
 
-
-
-
+            builder.Services.AddAuthorization(options=>
+            {
+                options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+            });
 
             var app = builder.Build();
-
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
-
             app.UseHttpsRedirection();
             app.UseAuthentication();
-
             app.UseAuthorization();
             app.MapControllers();
 
