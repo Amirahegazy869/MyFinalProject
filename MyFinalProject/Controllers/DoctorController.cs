@@ -18,10 +18,9 @@ namespace MyFinalProject.API.Controllers
         }
        
         [HttpGet]
-        public async Task<IActionResult> GetAllDoctors([FromServices] IDoctorService doctorService)
+        public async Task<IActionResult> GetAll([FromQuery] DoctorQuery query)
         {
-            var doctors = await _Service.GetAllAsync();
-            return Ok(doctors);
+             return Ok(await _Service.GetPagedAsync(query));
         }
         [HttpGet("{id}")]
         public async Task<IActionResult>GetById( int id)

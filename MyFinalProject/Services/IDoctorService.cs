@@ -10,5 +10,6 @@ namespace MyFinalProject.Services
         Task<DoctorResponse?> CreateAsync(CreateDoctorRequest request);
         Task<DoctorResponse?> UpdateAsync(int id, UpdateDoctorRequest request);
         Task <bool> DeleteAsync(int id);
+        Task<PagedResilt<DoctorResponse>> GetPagedAsync(DoctorQuery query);
     }
 }

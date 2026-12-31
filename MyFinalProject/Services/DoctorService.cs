@@ -87,7 +87,6 @@ namespace MyFinalProject.Services
             var updated = await _doctor.GetByIdWithDetailsAsync(doctor.Id);
             return ToResponse(updated);
         }
-        [HttpDelete("{id}")]
         public async Task<bool> DeleteAsync(int id)
         {
             var doctor = await _doctor.GetByIdWithDetailsAsync(id);
@@ -103,6 +102,19 @@ namespace MyFinalProject.Services
             _doctor.Remove(doctor);
             await _doctor.SaveChangesAsync();
             return true;
+        }
+        public async Task<PagedResilt<DoctorResponse>> GetPagedAsync(DoctorQuery query)
+        {
+            var (items, TotelCount) = await _doctor.GetPagedAsync(
+                query.SpecialtyId, query.Search, query.MaxFee, query.OnlyAvailable, query.Page, query.PageSize);
+
+            return new PagedResilt<DoctorResponse>
+            {
+                Items = items.Select(ToResponse).ToList(),
+                Page = query.Page,
+                PageSize = query.PageSize,
+                TotelCount = TotelCount
+            };
         }
     }
     
