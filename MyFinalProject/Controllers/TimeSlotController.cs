@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MyFinalProject.Contract;
+using Microsoft.AspNetCore.Authorization;
 using MyFinalProject.Services;
 
 namespace MyFinalProject.API.Controllers
@@ -18,7 +20,7 @@ namespace MyFinalProject.API.Controllers
             var slots = await _service.GetByDoctorAsync(doctorId, onlyAvailable);
             return slots is null ? NotFound(new { error = "Doctor not found." }) : Ok(slots);
         }
-
+        [Authorize(Policy = "AdminOnly")]
         [HttpPost]
         public async Task<IActionResult> Create(int doctorId,[FromBody] CreateTimeSlotRequest request)
         {
@@ -32,7 +34,7 @@ namespace MyFinalProject.API.Controllers
                 _ => StatusCode(StatusCodes.Status201Created, slot)
             };
         }
-
+        [Authorize(Policy = "AdminOnly")]
         [HttpDelete("{slotId}")]
         public async Task<IActionResult> Delete(int doctorId, int slotId)
         {
@@ -45,7 +47,7 @@ namespace MyFinalProject.API.Controllers
                 _ => NoContent()
             };
         }
-
+        [Authorize(Policy = "AdminOnly")]
         [HttpPut("{slotId}")]
         public async Task<IActionResult> Update(  int doctorId , int slotId , UpdateTimeSlotRequest request)
         {

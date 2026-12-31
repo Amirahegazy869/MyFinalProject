@@ -31,6 +31,7 @@ namespace MyFinalProject.API.Controllers
         public async Task<IActionResult> Login(LoginRequest request)
         {
             var auth = await _auth.LoginAsync(request);
+            //Console.WriteLine(auth==null?"Auth is null":"Token created");
             return auth is null
                 ? Unauthorized(new { error = "Invalid email or password." })
                 : Ok(auth);

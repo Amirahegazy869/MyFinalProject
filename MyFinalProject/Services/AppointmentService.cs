@@ -1,24 +1,24 @@
 ﻿using Azure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using MyFinalProject.Contract;
-using Microsoft.EntityFrameworkCore;
 using MyFinalProject.Data;
 using MyFinalProject.Models;
+using MyFinalProject.Services;
 
 namespace MyFinalProject.Services
 {
     public enum BookingStatus
     {
-        Ok, PatientNotFound, SlotNotFound, SlotTaken, SlotInPast, NotFound, AlreadyCancelled
+        Ok, PatientNotFound, SlotNotFound, SlotTaken, SlotInPast, NotFound, AlreadyCancelled, Forbidden
     }
     public interface IAppointmentService
     {
-        Task<(BookingStatus status, AppointmentResponse? appointment)> BookAsync(CreateAppointmentRequest request);
-        Task<List<AppointmentResponse>> GetByPatientAsync(int patientId);
-
-        Task<BookingStatus> CancelAsync(int appointmentId);
-
+        Task<(BookingStatus status, AppointmentResponse? appointment)> BookAsync(int patientId, CreateAppointmentRequest request);
+        Task<List<AppointmentResponse>?> GetByPatientAsync(int patientId);
+        Task<BookingStatus> CancelAsync(int appointmentId, int? requesterPatientId, bool isAdmin);
     }
+}
     public class AppointmentService : IAppointmentService
     {
         private readonly IAppointmentRepository _appointments;
@@ -32,11 +32,11 @@ namespace MyFinalProject.Services
             _timeSlots = timeSlots;
         }
 
-        public async Task<(BookingStatus status, AppointmentResponse? appointment)> BookAsync(CreateAppointmentRequest request)
+        public async Task<(BookingStatus status, AppointmentResponse? appointment)> BookAsync( int patientId , CreateAppointmentRequest request)
         {
 
             {
-                if (await _patients.GetByIdAsync(request.PatientId) is null)
+                if (await _patients.GetByIdAsync(patientId) is null)
                     return (BookingStatus.PatientNotFound, null);
 
                 var slot = await _timeSlots.GetByIdAsync(request.TimeSlotId);
@@ -53,7 +53,7 @@ namespace MyFinalProject.Services
 
                 var appointment = new Appointment
                 {
-                    PatientId = request.PatientId,
+                    PatientId = patientId,
                     DoctorId = slot.DoctorId,   // دايماً نفس دكتور الموعد
                     TimeSlotId = slot.Id
                 };
@@ -76,23 +76,26 @@ namespace MyFinalProject.Services
             return items.Select(ToResponse).ToList();
         }
 
-        public async Task <BookingStatus> CancelAsync(int AppointmentId)
+        public async Task<BookingStatus> CancelAsync(int appointmentId, int? requesterPatientId, bool isAdmin)
         {
-            var appointment = await _appointments.GetByIdWithDetailsAsync(AppointmentId);
+            var appointment = await _appointments.GetByIdWithDetailsAsync(appointmentId);
             if (appointment is null)
                 return BookingStatus.NotFound;
+
+            // فحص الملكية: المريض يلغي حجزه هو بس، والـ Admin يلغي أي حجز
+            if (!isAdmin && appointment.PatientId != requesterPatientId)
+                return BookingStatus.Forbidden;
 
             if (appointment.Status != AppointmentStatus.Booked)
                 return BookingStatus.AlreadyCancelled;
 
             appointment.Cancel();
-            appointment.TimeSlot.Replease();   // الموعد يرجع متاح
+            appointment.TimeSlot.Replease();
 
             await _appointments.SaveChangesAsync();
             return BookingStatus.Ok;
-
         }
-        private static AppointmentResponse ToResponse(Appointment a) => new()
+    private static AppointmentResponse ToResponse(Appointment a) => new()
         {
             Id = a.Id,
             Status = a.Status.ToString(),
@@ -105,7 +108,7 @@ namespace MyFinalProject.Services
             EndTime = a.TimeSlot.EndTime
         };
     }
-}
+
 
 
 

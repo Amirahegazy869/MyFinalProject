@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MyFinalProject.Contract;
 using MyFinalProject.Data;
+using Microsoft.AspNetCore.Authorization;
 using MyFinalProject.Models;
 
 namespace MyFinalProject.Controllers
 {
+    [Authorize(Policy = "AdminOnly")]
     [ApiController]
     [Route("api/[controller]")]
     public class PatientController : ControllerBase

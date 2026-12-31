@@ -97,6 +97,7 @@ namespace MyFinalProject
                 options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
             });
 
+
             var app = builder.Build();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

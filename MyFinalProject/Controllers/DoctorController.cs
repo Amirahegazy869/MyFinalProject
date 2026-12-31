@@ -2,6 +2,7 @@
 //using MyFinalProject.Api.Common;
 using MyFinalProject.Contract;
 using MyFinalProject.Services;
+using Microsoft.AspNetCore.Authorization;
 using MyFinalProject.Models;
 
 namespace MyFinalProject.API.Controllers
@@ -33,6 +34,7 @@ namespace MyFinalProject.API.Controllers
 
             return Ok(doctor); //200 OK with the doctor data
         }
+        [Authorize(Policy = "AdminOnly")]
         [HttpPost]
         public async Task <IActionResult> CreateDoctor(CreateDoctorRequest request)
         {
@@ -46,7 +48,7 @@ namespace MyFinalProject.API.Controllers
             return BadRequest(); //400 Bad Request
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created); //201 Created with the new doctor data
         }
-
+        [Authorize(Policy = "AdminOnly")]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateDoctor(int id, UpdateDoctorRequest request)
         {
@@ -63,6 +65,7 @@ namespace MyFinalProject.API.Controllers
 
             return Ok(updated);
         }
+        [Authorize(Policy = "AdminOnly")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteDoctor(int id)
         {

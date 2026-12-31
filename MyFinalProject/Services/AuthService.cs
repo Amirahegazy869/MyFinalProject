@@ -61,6 +61,9 @@ namespace MyFinalProject.Services
                 return null;
 
             var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
+            //Console.WriteLine($"Email:{user.Email}");
+            //Console.WriteLine($"Rolr:{user.Role}");
+            //Console.WriteLine($"password Result:{result}");
             if (result == PasswordVerificationResult.Failed)
                 return null;
 

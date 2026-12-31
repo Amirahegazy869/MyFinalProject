@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MyFinalProject.Contract;
 using MyFinalProject.Data;
+using Microsoft.AspNetCore.Authorization;
 using MyFinalProject.Services;
 
 namespace MyFinalProject.Controllers
@@ -23,6 +25,7 @@ namespace MyFinalProject.Controllers
             var item = await _service.GetByIdAsync(id);
             return item is null ? NotFound() : Ok(item);
         }
+        [Authorize(Policy = "AdminOnly")]
         [HttpPost]
         public async Task<ActionResult<SpecialtyResponse>> CreateAsync(CreateSpecialtyRequest request)
         {
