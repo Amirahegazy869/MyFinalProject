@@ -17,6 +17,8 @@ namespace MyFinalProject.Services
         Task<(BookingStatus status, AppointmentResponse? appointment)> BookAsync(int patientId, CreateAppointmentRequest request);
         Task<List<AppointmentResponse>?> GetByPatientAsync(int patientId);
         Task<BookingStatus> CancelAsync(int appointmentId, int? requesterPatientId, bool isAdmin);
+        Task<List<SpecialtyReportItem>> GetReportAsync();
+
     }
 }
     public class AppointmentService : IAppointmentService
@@ -95,6 +97,9 @@ namespace MyFinalProject.Services
             await _appointments.SaveChangesAsync();
             return BookingStatus.Ok;
         }
+    public Task<List<SpecialtyReportItem>> GetReportAsync() =>
+        _appointments.GetReportBySpecialtyAsync();
+
     private static AppointmentResponse ToResponse(Appointment a) => new()
         {
             Id = a.Id,

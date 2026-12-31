@@ -102,7 +102,11 @@ namespace MyFinalProject.Services
                 Role = user.Role,
                 PatientId = user.PatientId
             };
+
         }
+
+
+
 
     }
 }

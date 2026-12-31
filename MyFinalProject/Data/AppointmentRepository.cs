@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using MyFinalProject.Context;
+using MyFinalProject.Contract;
 using MyFinalProject.Models;
 namespace MyFinalProject.Data
 {
@@ -8,6 +9,7 @@ namespace MyFinalProject.Data
     {
         Task<Appointment?> GetByIdWithDetailsAsync(int appointmentId);
         Task<List<Appointment>> GetByPatientAsync(int patientId);
+        Task<List<SpecialtyReportItem>> GetReportBySpecialtyAsync();
     }
     public class AppointmentRepository : Repository<Appointment>, IAppointmentRepository
     {
@@ -31,6 +33,22 @@ namespace MyFinalProject.Data
                 .Include(a => a.TimeSlot)
                 .Where(a => a.PatientId == patientId)
                 .OrderByDescending(a => a.TimeSlot.StartTime)
+                .ToListAsync();
+        }
+        public async Task<List<SpecialtyReportItem>> GetReportBySpecialtyAsync()
+        {
+            return await _context.Appointments
+                .AsNoTracking()
+                .Where(a => a.Status != AppointmentStatus.Cancelled)
+                .GroupBy(a => a.Doctor.Specialty.Name)
+                .Select(g => new SpecialtyReportItem
+                {
+                    Specialty = g.Key,
+                    AppointmentsCount = g.Count(),
+                    PatientsCount = g.Select(a => a.PatientId).Distinct().Count(),
+                    TotalFees = g.Sum(a => a.Doctor.ConsultationFee)
+                })
+                .OrderByDescending(r => r.AppointmentsCount)
                 .ToListAsync();
         }
     }

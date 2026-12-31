@@ -71,6 +71,9 @@ namespace MyFinalProject.API.Controllers
                 _ => NoContent()
             };
         }
+        [HttpGet("report")]
+        [Authorize(Policy = "AdminOnly")]
+        public async Task<IActionResult> Report() => Ok(await _service.GetReportAsync());
     }
 }
 
