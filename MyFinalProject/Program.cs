@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MyFinalProject.Context;
+using MyFinalProject.Filters;
 using MyFinalProject.Data;
 using MyFinalProject.Models;
 using MyFinalProject.Services;
@@ -17,7 +18,8 @@ namespace MyFinalProject
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllers();
+            builder.Services.AddScoped<AuditFilter>();
+            builder.Services.AddControllers(options => options.Filters.AddService<AuditFilter>());
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             // Add services to the container.
             builder.Services.AddDbContext<AppDbcontext>(options =>
