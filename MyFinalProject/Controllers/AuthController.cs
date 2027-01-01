@@ -26,6 +26,8 @@ namespace MyFinalProject.API.Controllers
                 _ => StatusCode(StatusCodes.Status201Created, auth)
             };
         }
+        [HttpGet("test-error")] //لتجربه الخطا في ال middleware status code =>500 
+        public IActionResult TestError() => throw new Exception("Test");
 
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)

@@ -6,6 +6,7 @@ using MyFinalProject.Context;
 using MyFinalProject.Data;
 using MyFinalProject.Models;
 using MyFinalProject.Services;
+using MyFinalProject.Middleware;
 using System.Text;
 using Microsoft.OpenApi.Models;
 namespace MyFinalProject
@@ -99,6 +100,8 @@ namespace MyFinalProject
 
 
             var app = builder.Build();
+
+            app.UseMiddleware<TimingAndErrorMiddleware>();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
