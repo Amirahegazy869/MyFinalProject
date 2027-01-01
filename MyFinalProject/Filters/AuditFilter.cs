@@ -18,9 +18,9 @@ namespace MyFinalProject.Filters
                 ? $"{http.User.FindFirstValue(ClaimTypes.Email)} ({http.User.FindFirstValue(ClaimTypes.Role)})"
                 : "anonymous";
 
-            var executed = await next();   // نفّذ الأكشن
+            var executed = await next();   // Action 
 
-            // سجّل عمليات التعديل بس
+            // سجّل عمليات التعديل بس  
             if (http.Request.Method != HttpMethods.Get)
             {
                 int? status = executed.Result switch

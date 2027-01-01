@@ -17,7 +17,7 @@ namespace MyFinalProject
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
+            // Add filter
             builder.Services.AddScoped<AuditFilter>();
             builder.Services.AddControllers(options => options.Filters.AddService<AuditFilter>());
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
